@@ -1,0 +1,15 @@
+{
+  "name": "ACZC Bells",
+  "short_name": "ACZC Bells",
+  "description": "Meditation timer and gentle wake-up, rung with the Angel City Zen Center bells.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#cfe8e0",
+  "theme_color": "#cfe8e0",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

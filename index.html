@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#cfe8e0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="ACZC Bells">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>ACZC Bells</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, a little offbeat, a zine from the zendo.
+   IDEA: the surf-monk drawing: pale sea, dawn yellow, robe saffron, ink line.
+   PICTURE: the surf logo above typewriter numerals; the wheels are the instrument.
+   COLOUR and TYPE: sea-glass ground from the drawing, saffron accent, black ink; Courier Prime throughout.
+   LAYOUT: one calm column, wheels centred, sitting face full-screen and dim. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#cfe8e0,#141a19);--panel:light-dark(#e3f3ee,#1e2726);--ink:light-dark(#111,#e6efe9);
+ --soft:light-dark(#4a5c57,#93a8a1);--wood:light-dark(#9a6a00,#f0c040);--line:light-dark(#b2d1c8,#30403d);--on:light-dark(#fdfbe8,#141a19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Courier Prime","Courier New",Courier,monospace;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mark{font:700 16px/1 "Courier Prime",monospace;letter-spacing:.02em;color:var(--soft)}
+.tabs{display:flex;background:var(--panel);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;padding:9px 20px;border-radius:999px;min-height:40px;cursor:pointer;color:var(--soft);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--on)}
+.face{display:grid;place-items:center;gap:4px;padding-top:6px}
+.logo{width:min(56vw,220px);aspect-ratio:1;border-radius:28px;display:block;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.now{font:500 clamp(44px,13vw,60px)/1.05 "Courier Prime",monospace;font-variant-numeric:tabular-nums}
+.now small{font-size:.4em;margin-left:.2em;color:var(--soft)}
+.wheels{display:flex;justify-content:center;gap:10px;align-items:flex-start}
+.wcol{display:grid;justify-items:center;gap:6px;flex:0 1 110px}
+.wcol label{font-size:13px;color:var(--soft)}
+.wheel{position:relative;width:100%;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;background:var(--panel);border-radius:18px;outline:none;
+ -webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel:focus-visible{box-shadow:0 0 0 3px var(--wood)}
+.wheel div{height:44px;display:grid;place-items:center;scroll-snap-align:center;font:500 26px/1 "Courier Prime",monospace;font-variant-numeric:tabular-nums;color:var(--soft)}
+.wheel div.sel{color:var(--ink);font-weight:700}
+.wheel .pad{height:88px;scroll-snap-align:none}
+.unit{font-size:12px;color:var(--soft);margin-top:-2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;background:var(--panel);border-radius:16px}
+.switch{appearance:none;width:52px;height:32px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch:checked{background:#e0a91e}.switch:checked::after{transform:translateX(20px)}
+.switch:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+.total{text-align:center;color:var(--soft);font-size:15px;margin:-6px 0 0}
+.total b{color:var(--ink);font-weight:700}
+.link{border:0;background:none;color:var(--wood);font-weight:700;cursor:pointer;padding:8px 0;min-height:44px}
+.go{border:0;background:var(--ink);color:var(--on);border-radius:999px;min-height:56px;font-size:18px;font-weight:700;cursor:pointer;width:100%}
+.go:focus-visible,.ghost:focus-visible,.tabs button:focus-visible,.link:focus-visible{outline:3px solid var(--wood);outline-offset:3px}
+.ghost{border:1px solid currentColor;background:none;border-radius:999px;min-height:48px;padding:0 22px;cursor:pointer;font-weight:500}
+.bells{display:grid;gap:10px}
+.bell{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 10px;align-items:center;padding:12px 14px;background:var(--panel);border-radius:14px}
+.bell h4{margin:0;font-size:15px;font-weight:700;grid-column:1/-1}
+.bell select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;width:100%}
+.stepper{display:flex;align-items:center;gap:4px}.stepper .play{margin-left:auto}
+.stepper button,.play{width:40px;height:44px;border:0;border-radius:10px;background:var(--bg);cursor:pointer;font-size:18px}
+.stepper span{width:44px;text-align:center;font-size:14px;color:var(--soft)}
+.hint{font-size:13px;color:var(--soft);margin:0}
+.choice{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px 16px;background:var(--panel);border-radius:16px;cursor:pointer;border:2px solid transparent}
+.opt:has(input:checked){border-color:var(--wood)}
+.opt input{margin:4px 0 0;accent-color:var(--wood);width:20px;height:20px;grid-row:span 2}
+.opt b{font-weight:700}.opt span{font-size:14px;color:var(--soft)}
+.timein{display:grid;justify-items:center;gap:4px}
+.timein input{font:500 clamp(44px,13vw,60px)/1.1 "Courier Prime",monospace;background:var(--panel);border:0;border-radius:18px;padding:6px 18px;text-align:center;min-height:80px}
+.timein label{font-size:14px;color:var(--soft)}
+.ramp{display:flex;gap:8px;flex-wrap:wrap}
+.ramp button{border:1px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px}
+.ramp button[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:#fff}
+.foot{font-size:13px;color:var(--soft);text-align:center;margin:8px 0 0}
+[hidden]{display:none!important}
+/* full-screen sitting / night face */
+.stage{position:fixed;inset:0;background:#121512;color:#d9ddd2;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));z-index:9}
+.stage .inner{display:grid;justify-items:center;gap:10px;text-align:center}
+.stage .logo{width:min(48vw,210px);opacity:.78;filter:saturate(.85)}
+.stage .now{font-size:clamp(64px,20vw,112px)}
+.stage .now small{color:#7f877a}
+.stage .period{font-size:15px;color:#9aa393}
+.stage .left{font:500 22px/1.2 "Courier Prime",monospace;color:#c3c9b9;font-variant-numeric:tabular-nums}
+.stage .bar{width:min(70vw,280px);height:3px;background:#2a302a;border-radius:3px;overflow:hidden}
+.stage .bar i{display:block;height:100%;background:#e0a91e;width:0}
+.stage .ghost{margin-top:18px;color:#9aa393}
+.stage.night{background:#000}
+.stage.night .inner{opacity:.42}
+.stage.ring .inner{opacity:1}
+.stage .big{min-height:72px;padding:0 48px;font-size:20px;background:#e0a91e;color:#121512;border:0}
+@media(prefers-reduced-motion:no-preference){.stage .logo{animation:breathe 9s ease-in-out infinite}}
+@keyframes breathe{50%{opacity:.55}}
+</style>
+</head>
+<body>
+
+<main class="app">
+ <header>
+  <span class="mark">ACZC</span>
+  <div class="tabs" role="tablist">
+   <button role="tab" id="tSit" aria-selected="true">Sit</button>
+   <button role="tab" id="tWake" aria-selected="false">Wake</button>
+  </div>
+ </header>
+
+ <section class="face" aria-hidden="true">
+  <img class="logo" src="surf.jpg" alt="">
+  <div class="now" id="clock"></div>
+ </section>
+
+ <!-- SIT -->
+ <section id="sit" style="display:grid;gap:18px">
+  <div class="wheels" id="wheels">
+   <div class="wcol"><label for="w1">Zazen</label><div class="wheel" id="w1" tabindex="0" role="spinbutton"></div><span class="unit">min</span></div>
+   <div class="wcol" data-brk hidden><label for="wb">Break</label><div class="wheel" id="wb" tabindex="0" role="spinbutton"></div><span class="unit">min</span></div>
+   <div class="wcol" data-brk hidden><label for="w2">Zazen</label><div class="wheel" id="w2" tabindex="0" role="spinbutton"></div><span class="unit">min</span></div>
+  </div>
+  <p class="total" id="total"></p>
+  <label class="row"><span>Add break</span><input type="checkbox" class="switch" id="brk"></label>
+  <div>
+   <button class="link" id="bellsBtn" aria-expanded="false">Bells: ACZC style ›</button>
+   <div class="bells" id="bells" hidden></div>
+  </div>
+  <button class="go" id="begin">Begin</button>
+ </section>
+
+ <!-- WAKE -->
+ <section id="wake" hidden style="display:grid;gap:18px">
+  <div class="timein"><label for="wt">Begin waking at</label><input type="time" id="wt" value="05:30"></div>
+  <div class="choice" role="radiogroup">
+   <label class="opt"><input type="radio" name="wm" value="track" checked><b>Birds, Bells &amp; Boards</b><span>A 50-minute monastic morning: zazen with the 108 bells and birdsong, the robing verse at about 35 minutes, then morning service.</span></label>
+   <label class="opt"><input type="radio" name="wm" value="rise"><b>Rising bell</b><span>One bell, nearly silent at first, coming louder and closer together until you're up.</span></label>
+  </div>
+  <div class="ramp" id="ramp" hidden></div>
+  <p class="total" id="wsum"></p>
+  <button class="go" id="setAlarm">Set wake-up</button>
+  <p class="hint">Leave this screen open overnight with your phone plugged in. Phones stop web pages that are closed or locked.</p>
+ </section>
+
+ <p class="foot">Angel City Zen Center · with Tōshōji (tj24) recordings<br>Add to your home screen to keep it with you.</p>
+</main>
+
+<div class="stage" id="stage" hidden>
+ <div class="inner">
+  <img class="logo" src="surf.jpg" alt="">
+  <div class="period" id="sPeriod"></div>
+  <div class="now" id="sClock"></div>
+  <div class="left" id="sLeft"></div>
+  <div class="bar" id="sBar"><i></i></div>
+  <button class="ghost" id="sEnd">End</button>
+ </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const A='audio/';
+const SOUNDS=[
+ {id:'big',name:'Big bell',file:'aczc-low-bell.mp3',x3:'aczc-low-bell-x3.mp3',gap:9.7},
+ {id:'medium',name:'Medium bell',file:'aczc-medium-bell.mp3',x3:'aczc-medium-bell-x3.mp3',gap:4.4},
+ {id:'small',name:'Small bell',file:'aczc-high-bell.mp3',x3:'aczc-high-bell-x3.mp3',gap:3},
+ {id:'big-stop',name:'Big bell, stopped',file:'aczc-low-bell-stop.mp3',gap:3},
+ {id:'medium-stop',name:'Medium bell, stopped',file:'aczc-medium-bell-stop.mp3',gap:2.5},
+ {id:'small-stop',name:'Small bell, stopped',file:'aczc-high-bell-stop.mp3',gap:2.5},
+ {id:'muted',name:'Muted strike',file:'aczc-muted-bell-strike.mp3',x3:'aczc-muted-bell-strike-x3.mp3',gap:2.7},
+ {id:'singing',name:'Singing bell (full)',file:'aczc-gradual-singing-alarm.mp3',gap:30},
+ ...['Big Bell','Bonsho','Dennan','Four Vows','Hand Bell','High Bell','Ko Otsu','Koten','Medium Bell','Nenju','Sodo Bell','Taiko','Taiko Bell','Ting Boom Clash','Umpan']
+   .map(n=>({id:'tj-'+n,name:'Tōshōji '+n+' (full)',file:'tj24-'+n.toLowerCase().replace(/ /g,'-')+'.mp3',gap:32})),
+ {id:'none',name:'Silence',file:null,gap:0}];
+const SND=Object.fromEntries(SOUNDS.map(s=>[s.id,s]));
+const EVENTS=[['start','Start of zazen'],['bstart','Break begins'],['bend','Break ends'],['end','End of zazen']];
+const DEF={s1:30,b:5,s2:30,brk:false,bells:{start:['big',3],bstart:['small',1],bend:['small',1],end:['medium',1]},wt:'05:30',wm:'track',ramp:45};
+let st=structuredClone(DEF);
+try{const s=JSON.parse(localStorage.getItem('aczc-bells-2')||'null');if(s)st=Object.assign(st,s,{bells:Object.assign({},DEF.bells,s.bells)})}catch(e){}
+const save=()=>{try{localStorage.setItem('aczc-bells-2',JSON.stringify(st))}catch(e){}};
+
+/* ---------- clock ---------- */
+const fmt=d=>{let h=d.getHours(),m=d.getMinutes();const ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(m).padStart(2,'0')}<small>${ap}</small>`};
+const fmtTxt=d=>fmt(d).replace(/<\/?small>/g,' ').trim();
+const mins=m=>m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?' '+m%60+' min':''}`;
+
+/* ---------- wheels ---------- */
+const ROW=44;
+function wheel(el,min,max,key){
+ el.innerHTML='<div class="pad"></div>'+Array.from({length:max-min+1},(_,i)=>`<div>${i+min}</div>`).join('')+'<div class="pad"></div>';
+ el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',max);
+ const cells=[...el.querySelectorAll('div:not(.pad)')];
+ const mark=v=>{cells.forEach((c,i)=>c.classList.toggle('sel',i+min===v));el.setAttribute('aria-valuenow',v)};
+ const set=v=>{el.scrollTop=(v-min)*ROW;mark(v)};
+ let t;el.addEventListener('scroll',()=>{const v=Math.min(max,Math.max(min,Math.round(el.scrollTop/ROW)+min));mark(v);clearTimeout(t);t=setTimeout(()=>{st[key]=v;save();summary()},120)});
+ el.addEventListener('keydown',e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(!d)return;e.preventDefault();const v=Math.min(max,Math.max(min,st[key]+d));st[key]=v;set(v);save();summary()});
+ requestAnimationFrame(()=>set(st[key]));
+ return set;
+}
+const W={s1:wheel($('w1'),1,120,'s1'),b:wheel($('wb'),1,30,'b'),s2:wheel($('w2'),1,120,'s2')};
+const syncWheels=()=>requestAnimationFrame(()=>{for(const k in W)W[k](st[k])});
+const brk=$('brk');
+function showBrk(){document.querySelectorAll('[data-brk]').forEach(e=>e.hidden=!st.brk);brk.checked=st.brk;
+ syncWheels();renderBells();summary()}
+brk.onchange=()=>{st.brk=brk.checked;save();showBrk()};
+function total(){return st.brk?st.s1+st.b+st.s2:st.s1}
+function summary(){const t=total();$('total').innerHTML=`<b>${mins(t)}</b> in all · ends about ${fmtTxt(new Date(Date.now()+t*60000))}`}
+
+/* ---------- bell settings ---------- */
+function renderBells(){
+ const evs=EVENTS.filter(([k])=>st.brk||k==='start'||k==='end');
+ $('bells').innerHTML=evs.map(([k,label])=>{const [s,n]=st.bells[k];return `<div class="bell"><h4>${label}</h4>
+  <select data-k="${k}" aria-label="${label} sound">${SOUNDS.map(o=>`<option value="${o.id}"${o.id===s?' selected':''}>${o.name}</option>`).join('')}</select>
+  <div class="stepper"><button data-m="${k}" aria-label="Fewer strikes">−</button><span>${n}×</span><button data-p="${k}" aria-label="More strikes">+</button><button class="play" data-t="${k}" aria-label="Hear ${label}">▶</button></div></div>`}).join('')
+  +'<p class="hint">Bells are ACZC unless marked Tōshōji; three strikes use the house recording. "Full" tones play the whole recording. <button class="link" id="reset">Reset to ACZC style</button></p>';
+ const changed=st.bells.start[0]!=='big'||st.bells.start[1]!==3||st.bells.end[0]!=='medium'||st.bells.end[1]!==1||st.bells.bstart[0]!=='small'||st.bells.bend[0]!=='small';
+ $('bellsBtn').textContent=`Bells: ${changed?'custom':'ACZC style'} ${$('bells').hidden?'›':'⌄'}`;
+}
+$('bellsBtn').onclick=()=>{const b=$('bells');b.hidden=!b.hidden;$('bellsBtn').setAttribute('aria-expanded',!b.hidden);renderBells()};
+$('bells').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){st.bells[k]=[e.target.value,st.bells[k][1]];save();renderBells()}});
+$('bells').addEventListener('click',async e=>{const d=e.target.dataset;
+ if(e.target.id==='reset'){st.bells=structuredClone(DEF.bells)}
+ else if(d.m){st.bells[d.m][1]=Math.max(1,st.bells[d.m][1]-1)}
+ else if(d.p){st.bells[d.p][1]=Math.min(9,st.bells[d.p][1]+1)}
+ else if(d.t){await unlock();stopAll();ring(st.bells[d.t],ctx.currentTime+.05);return}
+ else return;save();renderBells()});
+
+/* ---------- audio ---------- */
+let ctx,keep,live=[];const buf={};
+async function unlock(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state!=='running')await ctx.resume().catch(()=>{});
+ if(!keep){keep=new Audio(A+'silence.mp3');keep.loop=true}
+ keep.play().catch(()=>{});
+}
+async function load(id,three){const s=SND[id];if(!s||!s.file)return null;const f=three&&s.x3?s.x3:s.file,key=f;if(buf[key])return buf[key];
+ const r=await fetch(A+f);const ab=await r.arrayBuffer();
+ buf[key]=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));return buf[key]}
+function strike(b,at,vol=1){const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;g.gain.value=vol;src.connect(g).connect(ctx.destination);src.start(at);live.push(src);return at+b.duration}
+async function ring([id,n],at){const s=SND[id];if(!s||!s.file)return at;
+ if(n===3&&s.x3){const b=await load(id,true);return strike(b,at)}
+ const b=await load(id);let end=at;for(let i=0;i<n;i++)end=strike(b,at+i*s.gap);return end}
+function stopAll(){live.forEach(s=>{try{s.stop()}catch(e){}});live=[]}
+
+/* ---------- wake lock ---------- */
+let lock=null,wantLock=false;
+async function getLock(){wantLock=true;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+function dropLock(){wantLock=false;try{lock?.release()}catch(e){}lock=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantLock)getLock()});
+
+/* ---------- sitting ---------- */
+let sess=null,tick=null;
+const stage=$('stage');
+$('begin').onclick=async()=>{
+ await unlock();stopAll();
+ await Promise.all(Object.values(st.bells).map(([id,n])=>load(id,n===3).catch(()=>null)));
+ const lead=.4,c0=ctx.currentTime+lead,w0=Date.now()+lead*1000,m=60;
+ const plan=st.brk
+  ?[['First period',0,st.s1],['Break',st.s1,st.s1+st.b],['Second period',st.s1+st.b,total()]]
+  :[['Zazen',0,st.s1]];
+ ring(st.bells.start,c0);
+ if(st.brk){ring(st.bells.bstart,c0+st.s1*m);ring(st.bells.bend,c0+(st.s1+st.b)*m)}
+ ring(st.bells.end,c0+total()*m);
+ sess={w0,plan,end:w0+total()*60000};
+ stage.className='stage';stage.hidden=false;$('sEnd').textContent='End';$('sEnd').dataset.arm='';
+ getLock();clearInterval(tick);tick=setInterval(drawSit,500);drawSit();
+};
+function drawSit(){
+ const now=Date.now(),el=(now-sess.w0)/60000;
+ $('sClock').innerHTML=fmt(new Date());
+ if(now>=sess.end){$('sPeriod').textContent='Finished';$('sLeft').textContent=mins(total())+' of zazen';$('sBar').firstChild.style.width='100%';
+  $('sEnd').textContent='Done';$('sEnd').dataset.arm='1';return}
+ const p=sess.plan.find(p=>el<p[2])||sess.plan[0];
+ const left=Math.max(0,p[2]*60-el*60);
+ $('sPeriod').textContent=el<0?'Settling':p[0];
+ $('sLeft').textContent=`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')} left`;
+ $('sBar').firstChild.style.width=Math.min(100,el/total()*100)+'%';
+}
+$('sEnd').onclick=()=>{const b=$('sEnd');
+ if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to end';setTimeout(()=>{if(stage.hidden)return;b.dataset.arm='';if(b.textContent==='Tap again to end')b.textContent='End'},3000);return}
+ closeStage()};
+function closeStage(){$('sEnd').className='ghost';$('sBar').hidden=false;stopAll();clearInterval(tick);tick=null;sess=null;alarm=null;stage.hidden=true;dropLock();
+ if(track){track.pause()}try{keep&&keep.pause()}catch(e){}summary();wsum()}
+
+/* ---------- wake ---------- */
+let track=null,alarm=null;
+const RAMPS=[20,30,45,60];
+$('ramp').innerHTML='<span class="hint" style="align-self:center">Over</span>'+RAMPS.map(r=>`<button data-r="${r}">${r} min</button>`).join('');
+function syncWake(){document.querySelectorAll('[name=wm]').forEach(r=>r.checked=r.value===st.wm);$('wt').value=st.wt;$('ramp').hidden=st.wm!=='rise';
+ $('ramp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===st.ramp));wsum()}
+function target(){const [h,m]=st.wt.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d}
+function wsum(){const t=target(),hrs=(t-Date.now())/36e5;
+ const late=st.wm==='track'?`chanting starts about ${fmtTxt(new Date(+t+35*60000))}`:`full bell by ${fmtTxt(new Date(+t+st.ramp*60000))}`;
+ $('wsum').innerHTML=`<b>${fmtTxt(t)}</b> · ${late}<br>${Math.floor(hrs)} hr ${Math.round(hrs%1*60)} min from now`}
+document.querySelectorAll('[name=wm]').forEach(r=>r.onchange=()=>{st.wm=r.value;save();syncWake()});
+$('wt').onchange=()=>{if($('wt').value){st.wt=$('wt').value;save();wsum()}};
+$('ramp').onclick=e=>{const r=+e.target.dataset.r;if(r){st.ramp=r;save();syncWake()}};
+
+$('setAlarm').onclick=async()=>{
+ await unlock();stopAll();const t=target();
+ if(st.wm==='track'){
+  if(!track){track=new Audio(A+'birds-bells-boards.mp3');track.preload='auto'}
+  track.muted=true;try{await track.play();track.pause()}catch(e){}track.muted=false;track.currentTime=0;
+ }else{
+  const b=await load('big');const D=st.ramp*60,start=ctx.currentTime+(t-Date.now())/1000;
+  let x=0;while(x<D){const p=x/D;strike(b,start+x,.02*Math.pow(50,p));x+=110*Math.pow(8/110,p)}
+  for(let k=0;k<90;k++)strike(b,start+D+k*9,1);
+ }
+ alarm={t:+t,mode:st.wm,rang:false};
+ stage.className='stage night';stage.hidden=false;$('sEnd').textContent='Cancel wake-up';$('sEnd').dataset.arm='';
+ getLock();clearInterval(tick);tick=setInterval(drawNight,1000);drawNight();
+};
+function drawNight(){
+ const now=Date.now();$('sClock').innerHTML=fmt(new Date());$('sBar').hidden=true;
+ if(now<alarm.t){$('sPeriod').textContent='Resting';$('sLeft').textContent=`Waking begins ${fmtTxt(new Date(alarm.t))}`;return}
+ if(!alarm.rang){alarm.rang=true;stage.classList.add('ring');
+  if(alarm.mode==='track'&&track){track.currentTime=Math.min(track.duration||1e9,(now-alarm.t)/1000);track.play().catch(()=>{})}
+  $('sEnd').className='ghost big';$('sEnd').textContent="I'm up";$('sEnd').dataset.arm='1'}
+ $('sPeriod').textContent='Good morning';$('sLeft').textContent='';
+}
+
+/* ---------- tabs ---------- */
+function tab(w){const sit=w==='sit';$('sit').hidden=!sit;$('wake').hidden=sit;$('tSit').setAttribute('aria-selected',sit);$('tWake').setAttribute('aria-selected',!sit);
+ if(!sit)syncWake();else syncWheels()}
+$('tSit').onclick=()=>tab('sit');$('tWake').onclick=()=>tab('wake');
+
+setInterval(()=>{$('clock').innerHTML=fmt(new Date())},1000);$('clock').innerHTML=fmt(new Date());
+showBrk();syncWake();tab('sit');
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
